@@ -1,0 +1,36 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install rust stable
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: build
+        run: cargo build --release --locked || cargo build --release
+
+      - name: pack
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          install -m 0755 target/release/lakeup dist/lakeup
+          tar -czf "lakeup-${VER}-linux-x86_64.tar.gz" -C dist lakeup
+
+      - name: upload to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: lakeup-*-linux-x86_64.tar.gz
+          fail_on_unmatched_files: true
