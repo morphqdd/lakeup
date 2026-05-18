@@ -59,7 +59,7 @@ echo "lakeup: installed ${LAKE_HOME}/bin/lakeup"
 
 if [ "$PATCH_SHELL" -eq 1 ]; then
   snippet_bash="export PATH=\"${LAKE_HOME}/bin:\$PATH\"
-export LAKE_PATH=\"${LAKE_HOME}/lib/std\""
+export LAKE_PATH=\"${LAKE_HOME}/lib\""
   for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.profile"; do
     [ -f "$rc" ] || continue
     if ! grep -q "${LAKE_HOME}/bin" "$rc"; then
@@ -70,7 +70,7 @@ export LAKE_PATH=\"${LAKE_HOME}/lib/std\""
   fish_rc="$HOME/.config/fish/conf.d/lake.fish"
   if [ -d "$HOME/.config/fish" ] && [ ! -f "$fish_rc" ]; then
     mkdir -p "$(dirname "$fish_rc")"
-    printf 'set -gx PATH %s/bin $PATH\nset -gx LAKE_PATH %s/lib/std\n' \
+    printf 'set -gx PATH %s/bin $PATH\nset -gx LAKE_PATH %s/lib\n' \
       "${LAKE_HOME}" "${LAKE_HOME}" > "$fish_rc"
     echo "lakeup: wrote $fish_rc"
   fi

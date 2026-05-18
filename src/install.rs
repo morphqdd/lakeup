@@ -104,17 +104,19 @@ pub fn which(home: &Path, bin: &str) -> Result<()> {
 
 pub fn init_script(home: &Path, shell: &str) -> Result<()> {
     let bin = home.join("bin");
-    let std = home.join("lib").join("std");
+    // LAKE_PATH points at the *parent* of std/ — the loader resolves
+    // `+std.io.{...}` as `$LAKE_PATH/std/io.lake`.
+    let lib = home.join("lib");
     match shell {
         "fish" => {
             println!("# lakeup — paste into ~/.config/fish/conf.d/lake.fish");
             println!("set -gx PATH {} $PATH", bin.display());
-            println!("set -gx LAKE_PATH {}", std.display());
+            println!("set -gx LAKE_PATH {}", lib.display());
         }
         "bash" | "zsh" | "sh" => {
             println!("# lakeup — paste into ~/.bashrc, ~/.zshrc, or ~/.profile");
             println!("export PATH=\"{}:$PATH\"", bin.display());
-            println!("export LAKE_PATH=\"{}\"", std.display());
+            println!("export LAKE_PATH=\"{}\"", lib.display());
         }
         other => bail!("unknown shell `{other}` (try bash | zsh | fish | sh)"),
     }
